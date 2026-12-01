@@ -22,6 +22,5 @@ jobs:
 
       - name: Run workflow and persistence tests
         env:
-          PYTHONPATH: src
-        run: |
-          python -m pytest tests/test_ticket_review.py tests/test_ticket_store.py -v
+        PYTHONPATH: src
+        run: python -m pytest tests/test_ticket_review.py tests/test_ticket_store.py tests/test_api.py -v
