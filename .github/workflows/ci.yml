@@ -1,0 +1,28 @@
+name: Support Ticket Resolver CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements-dev.txt
+
+      - name: Run workflow and persistence tests
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m pytest tests/test_ticket_review.py tests/test_ticket_store.py -v
