@@ -1,0 +1,7 @@
+agent-framework-core==1.26.0
+agent-framework-ollama==1.0.0b261112
+mcp==2.3.0
+ollama==0.6.3
+qdrant-client==1.20.0
+# Required by agent-framework's MCPStdioTool but not declared as a dependency
+tenacity==9.2.1
