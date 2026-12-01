@@ -6,7 +6,7 @@ from .models import SupportTicket, ResolutionProposal
 
 class TicketStore:
     def __init__(self, db_path="tickets.db"):
-        self.db_path = db_path
+        self.db_path = str(db_path)
 
         with sqlite3.connect(self.db_path) as conn:
             conn.execute("""
@@ -17,12 +17,16 @@ class TicketStore:
                 )
             """)
 
-    def save(self, ticket: SupportTicket, proposal: ResolutionProposal):
+    def save(
+        self,
+        ticket: SupportTicket,
+        proposal: ResolutionProposal,
+    ) -> None:
         with sqlite3.connect(self.db_path) as conn:
             conn.execute(
                 """
                 INSERT OR REPLACE INTO tickets
-                (ticket_id, ticket_json, proposal_json)
+                    (ticket_id, ticket_json, proposal_json)
                 VALUES (?, ?, ?)
                 """,
                 (
@@ -49,4 +53,27 @@ class TicketStore:
         return (
             SupportTicket.model_validate_json(row[0]),
             ResolutionProposal.model_validate_json(row[1]),
+        )
+
+    def list_tickets(self):
+        with sqlite3.connect(self.db_path) as conn:
+            rows = conn.execute(
+                """
+                SELECT ticket_json, proposal_json
+                FROM tickets
+                """
+            ).fetchall()
+
+        tickets = [
+            (
+                SupportTicket.model_validate_json(row[0]),
+                ResolutionProposal.model_validate_json(row[1]),
+            )
+            for row in rows
+        ]
+
+        return sorted(
+            tickets,
+            key=lambda item: item[0].created_at,
+            reverse=True,
         )
